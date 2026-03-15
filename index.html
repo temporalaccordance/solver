@@ -1,0 +1,579 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>xv6 Solver — Config</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;600;700&family=Syne:wght@400;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg:        #0a0a0a;
+    --surface:   #111111;
+    --border:    #222222;
+    --accent:    #00ff88;
+    --accent2:   #0066ff;
+    --warn:      #ff6b35;
+    --text:      #e8e8e8;
+    --muted:     #555555;
+    --mono:      'JetBrains Mono', monospace;
+    --sans:      'Syne', sans-serif;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--mono);
+    font-size: 13px;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* scanline overlay */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background: repeating-linear-gradient(
+      0deg,
+      transparent,
+      transparent 2px,
+      rgba(0,0,0,0.07) 2px,
+      rgba(0,0,0,0.07) 4px
+    );
+    pointer-events: none;
+    z-index: 100;
+  }
+
+  .shell {
+    max-width: 680px;
+    margin: 0 auto;
+    padding: 48px 24px 80px;
+  }
+
+  /* header */
+  .header {
+    margin-bottom: 48px;
+  }
+  .header-tag {
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--accent);
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    margin-bottom: 10px;
+    opacity: 0;
+    animation: fadeUp 0.4s ease forwards;
+  }
+  .header h1 {
+    font-family: var(--sans);
+    font-size: 32px;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    color: #fff;
+    opacity: 0;
+    animation: fadeUp 0.4s ease 0.1s forwards;
+  }
+  .header h1 span { color: var(--accent); }
+  .header-sub {
+    margin-top: 10px;
+    color: var(--muted);
+    font-size: 12px;
+    opacity: 0;
+    animation: fadeUp 0.4s ease 0.2s forwards;
+  }
+
+  /* sections */
+  .section {
+    margin-bottom: 32px;
+    opacity: 0;
+    animation: fadeUp 0.4s ease forwards;
+  }
+  .section:nth-child(1) { animation-delay: 0.25s; }
+  .section:nth-child(2) { animation-delay: 0.35s; }
+  .section:nth-child(3) { animation-delay: 0.45s; }
+  .section:nth-child(4) { animation-delay: 0.55s; }
+
+  .section-label {
+    font-size: 10px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 12px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .section-label::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--border);
+  }
+
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 20px;
+  }
+
+  /* provider toggle */
+  .provider-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+  .provider-btn {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    padding: 14px 16px;
+    background: transparent;
+    border: 1px solid var(--border);
+    border-radius: 3px;
+    cursor: pointer;
+    transition: all 0.15s;
+    text-align: left;
+    color: var(--text);
+    font-family: var(--mono);
+  }
+  .provider-btn:hover { border-color: #444; }
+  .provider-btn.active {
+    border-color: var(--accent);
+    background: rgba(0,255,136,0.04);
+  }
+  .provider-btn.active-paid {
+    border-color: var(--accent2);
+    background: rgba(0,102,255,0.04);
+  }
+  .provider-name {
+    font-size: 13px;
+    font-weight: 600;
+    color: #fff;
+  }
+  .provider-badge {
+    font-size: 10px;
+    letter-spacing: 0.08em;
+    color: var(--muted);
+  }
+  .provider-btn.active .provider-badge { color: var(--accent); }
+  .provider-btn.active-paid .provider-badge { color: var(--accent2); }
+
+  /* model select */
+  .field {
+    margin-top: 16px;
+  }
+  .field label {
+    display: block;
+    font-size: 10px;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 7px;
+  }
+  select, input[type="text"] {
+    width: 100%;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 3px;
+    color: var(--text);
+    font-family: var(--mono);
+    font-size: 12px;
+    padding: 9px 12px;
+    outline: none;
+    transition: border-color 0.15s;
+    appearance: none;
+    -webkit-appearance: none;
+  }
+  select { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M0 0l5 6 5-6z' fill='%23555'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 12px center;
+    padding-right: 32px;
+  }
+  select:focus, input:focus { border-color: var(--accent); }
+
+  /* toggle switch */
+  .toggle-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 14px 0;
+    border-bottom: 1px solid var(--border);
+  }
+  .toggle-row:last-child { border-bottom: none; padding-bottom: 0; }
+  .toggle-row:first-child { padding-top: 0; }
+  .toggle-info { flex: 1; }
+  .toggle-title { font-size: 12px; color: var(--text); }
+  .toggle-desc  { font-size: 11px; color: var(--muted); margin-top: 2px; }
+
+  .switch {
+    position: relative;
+    width: 36px;
+    height: 20px;
+    flex-shrink: 0;
+    margin-left: 16px;
+  }
+  .switch input { opacity: 0; width: 0; height: 0; }
+  .slider {
+    position: absolute;
+    inset: 0;
+    background: #222;
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    cursor: pointer;
+    transition: 0.2s;
+  }
+  .slider::before {
+    content: '';
+    position: absolute;
+    width: 12px; height: 12px;
+    left: 3px; top: 3px;
+    background: var(--muted);
+    border-radius: 50%;
+    transition: 0.2s;
+  }
+  input:checked + .slider { background: rgba(0,255,136,0.15); border-color: var(--accent); }
+  input:checked + .slider::before { transform: translateX(16px); background: var(--accent); }
+
+  /* max tokens */
+  .tokens-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-top: 16px;
+  }
+  .tokens-row input[type="range"] {
+    flex: 1;
+    background: transparent;
+    border: none;
+    padding: 0;
+    accent-color: var(--accent);
+    cursor: pointer;
+  }
+  .tokens-val {
+    font-size: 12px;
+    color: var(--accent);
+    min-width: 52px;
+    text-align: right;
+  }
+
+  /* output preview */
+  .preview {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 3px;
+    padding: 14px 16px;
+    font-size: 11px;
+    color: #666;
+    white-space: pre;
+    overflow-x: auto;
+    line-height: 1.7;
+    transition: all 0.2s;
+  }
+  .preview .k { color: var(--accent2); }
+  .preview .s { color: #e6b44e; }
+  .preview .b { color: var(--accent); }
+  .preview .n { color: var(--warn); }
+
+  /* actions */
+  .actions {
+    display: flex;
+    gap: 10px;
+    margin-top: 28px;
+    opacity: 0;
+    animation: fadeUp 0.4s ease 0.6s forwards;
+  }
+  .btn {
+    flex: 1;
+    padding: 12px;
+    border-radius: 3px;
+    font-family: var(--mono);
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.05em;
+    cursor: pointer;
+    border: 1px solid transparent;
+    transition: all 0.15s;
+    text-align: center;
+  }
+  .btn-primary {
+    background: var(--accent);
+    color: #000;
+    border-color: var(--accent);
+  }
+  .btn-primary:hover { background: #00e87a; }
+  .btn-secondary {
+    background: transparent;
+    color: var(--text);
+    border-color: var(--border);
+  }
+  .btn-secondary:hover { border-color: #444; background: #141414; }
+
+  /* toast */
+  .toast {
+    position: fixed;
+    bottom: 28px;
+    left: 50%;
+    transform: translateX(-50%) translateY(20px);
+    background: var(--surface);
+    border: 1px solid var(--accent);
+    color: var(--accent);
+    font-family: var(--mono);
+    font-size: 11px;
+    padding: 10px 20px;
+    border-radius: 3px;
+    opacity: 0;
+    transition: all 0.25s;
+    pointer-events: none;
+    white-space: nowrap;
+    z-index: 200;
+  }
+  .toast.show {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+  }
+
+  /* setup steps */
+  .steps { display: flex; flex-direction: column; gap: 0; }
+  .step {
+    display: flex;
+    gap: 14px;
+    padding: 12px 0;
+    border-bottom: 1px solid var(--border);
+    align-items: flex-start;
+  }
+  .step:last-child { border-bottom: none; }
+  .step-num {
+    width: 20px;
+    height: 20px;
+    border: 1px solid var(--muted);
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 10px;
+    color: var(--muted);
+    flex-shrink: 0;
+    margin-top: 1px;
+  }
+  .step-text { font-size: 12px; line-height: 1.6; color: #aaa; }
+  .step-text code {
+    background: #1a1a1a;
+    border: 1px solid #2a2a2a;
+    padding: 1px 5px;
+    border-radius: 2px;
+    color: var(--accent);
+    font-size: 11px;
+  }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(10px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  /* hidden panels */
+  .model-panel { display: none; }
+  .model-panel.visible { display: block; }
+</style>
+</head>
+<body>
+<div class="shell">
+
+  <div class="header">
+    <div class="header-tag">// xv6 lab solver</div>
+    <h1>Config <span>Generator</span></h1>
+    <div class="header-sub">Tweak settings below, download config.json, drop it in C:\xv6_tools\</div>
+  </div>
+
+  <!-- PROVIDER -->
+  <div class="section">
+    <div class="section-label">AI Provider</div>
+    <div class="card">
+      <div class="provider-row">
+        <button class="provider-btn active" id="btn-gemini" onclick="setProvider('gemini')">
+          <span class="provider-name">Gemini Flash</span>
+          <span class="provider-badge">FREE TIER · google</span>
+        </button>
+        <button class="provider-btn" id="btn-claude" onclick="setProvider('claude')">
+          <span class="provider-name">Claude Sonnet</span>
+          <span class="provider-badge">PAID · anthropic</span>
+        </button>
+      </div>
+
+      <div class="model-panel visible" id="panel-gemini">
+        <div class="field">
+          <label>Gemini Model</label>
+          <select id="gemini_model" onchange="update()">
+            <option value="gemini-2.5-flash-preview-05-20">gemini-2.5-flash-preview-05-20  (recommended)</option>
+            <option value="gemini-2.5-pro-preview-06-05">gemini-2.5-pro-preview-06-05  (smarter, slower)</option>
+            <option value="gemini-2.0-flash">gemini-2.0-flash  (stable)</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="model-panel" id="panel-claude">
+        <div class="field">
+          <label>Claude Model</label>
+          <select id="claude_model" onchange="update()">
+            <option value="claude-sonnet-4-20250514">claude-sonnet-4-20250514  (recommended)</option>
+            <option value="claude-opus-4-20250514">claude-opus-4-20250514  (best, expensive)</option>
+          </select>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- OPTIONS -->
+  <div class="section">
+    <div class="section-label">Options</div>
+    <div class="card">
+      <div class="toggle-row">
+        <div class="toggle-info">
+          <div class="toggle-title">Add inline comments</div>
+          <div class="toggle-desc">Short // comments above non-obvious logic</div>
+        </div>
+        <label class="switch">
+          <input type="checkbox" id="add_comments" checked onchange="update()">
+          <span class="slider"></span>
+        </label>
+      </div>
+      <div class="toggle-row">
+        <div class="toggle-info">
+          <div class="toggle-title">Test mode</div>
+          <div class="toggle-desc">Use mock responses, no API calls or credits used</div>
+        </div>
+        <label class="switch">
+          <input type="checkbox" id="test_mode" onchange="update()">
+          <span class="slider"></span>
+        </label>
+      </div>
+      <div class="field" style="margin-top:16px">
+        <label>Max output tokens — <span class="tokens-val" id="tok-display">16000</span></label>
+        <div class="tokens-row">
+          <input type="range" id="max_tokens" min="4000" max="32000" step="1000" value="16000" oninput="update()">
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- PREVIEW -->
+  <div class="section">
+    <div class="section-label">config.json Preview</div>
+    <pre class="preview" id="preview"></pre>
+  </div>
+
+  <!-- SETUP -->
+  <div class="section">
+    <div class="section-label">Setup Steps</div>
+    <div class="card steps">
+      <div class="step">
+        <div class="step-num">1</div>
+        <div class="step-text">Install Python dependency: <code>pip install google-genai</code> (Gemini) or <code>pip install anthropic</code> (Claude)</div>
+      </div>
+      <div class="step">
+        <div class="step-num">2</div>
+        <div class="step-text">Set your API key as a Windows environment variable — <code>GEMINI_API_KEY</code> or <code>ANTHROPIC_API_KEY</code></div>
+      </div>
+      <div class="step">
+        <div class="step-num">3</div>
+        <div class="step-text">Configure settings above, click <code>Download config.json</code>, and drop it into <code>C:\xv6_tools\</code></div>
+      </div>
+      <div class="step">
+        <div class="step-num">4</div>
+        <div class="step-text">Double-click <code>add_solver.reg</code> once to add "Solve Lab" to the zip right-click menu</div>
+      </div>
+      <div class="step">
+        <div class="step-num">5</div>
+        <div class="step-text">Right-click your lab zip → <code>Solve Lab</code>. Check <code>xv6_solver.log</code> for progress and output</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="actions">
+    <button class="btn btn-primary" onclick="download()">Download config.json</button>
+    <button class="btn btn-secondary" onclick="copyJSON()">Copy JSON</button>
+  </div>
+
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+  let cfg = {
+    provider:     'gemini',
+    gemini_model: 'gemini-2.5-flash-preview-05-20',
+    claude_model: 'claude-sonnet-4-20250514',
+    max_tokens:   16000,
+    add_comments: true,
+    test_mode:    false,
+  };
+
+  function setProvider(p) {
+    cfg.provider = p;
+    document.getElementById('btn-gemini').className = 'provider-btn' + (p === 'gemini' ? ' active' : '');
+    document.getElementById('btn-claude').className = 'provider-btn' + (p === 'claude' ? ' active-paid' : '');
+    document.getElementById('panel-gemini').className = 'model-panel' + (p === 'gemini' ? ' visible' : '');
+    document.getElementById('panel-claude').className = 'model-panel' + (p === 'claude' ? ' visible' : '');
+    update();
+  }
+
+  function update() {
+    cfg.gemini_model = document.getElementById('gemini_model').value;
+    cfg.claude_model = document.getElementById('claude_model').value;
+    cfg.max_tokens   = parseInt(document.getElementById('max_tokens').value);
+    cfg.add_comments = document.getElementById('add_comments').checked;
+    cfg.test_mode    = document.getElementById('test_mode').checked;
+    document.getElementById('tok-display').textContent = cfg.max_tokens.toLocaleString();
+    renderPreview();
+  }
+
+  function buildOutput() {
+    // Only include the active provider's model key
+    const out = { provider: cfg.provider };
+    if (cfg.provider === 'gemini') out.gemini_model = cfg.gemini_model;
+    else                           out.claude_model  = cfg.claude_model;
+    out.max_tokens   = cfg.max_tokens;
+    out.add_comments = cfg.add_comments;
+    if (cfg.test_mode) out.test_mode = true;
+    return out;
+  }
+
+  function renderPreview() {
+    const out  = buildOutput();
+    const json = JSON.stringify(out, null, 2);
+    // Syntax highlight
+    const html = json
+      .replace(/(".*?")(\s*:)/g, '<span class="k">$1</span>$2')
+      .replace(/:\s*(".*?")/g,   ': <span class="s">$1</span>')
+      .replace(/:\s*(true|false)/g, ': <span class="b">$1</span>')
+      .replace(/:\s*(\d+)/g,     ': <span class="n">$1</span>');
+    document.getElementById('preview').innerHTML = html;
+  }
+
+  function download() {
+    const json = JSON.stringify(buildOutput(), null, 2);
+    const a = document.createElement('a');
+    a.href = 'data:application/json,' + encodeURIComponent(json);
+    a.download = 'config.json';
+    a.click();
+    showToast('config.json downloaded');
+  }
+
+  function copyJSON() {
+    navigator.clipboard.writeText(JSON.stringify(buildOutput(), null, 2));
+    showToast('Copied to clipboard');
+  }
+
+  function showToast(msg) {
+    const t = document.getElementById('toast');
+    t.textContent = '✓  ' + msg;
+    t.classList.add('show');
+    setTimeout(() => t.classList.remove('show'), 2200);
+  }
+
+  // Init
+  update();
+</script>
+</body>
+</html>
