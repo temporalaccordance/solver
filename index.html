@@ -405,9 +405,10 @@
         <div class="field">
           <label>Gemini Model</label>
           <select id="gemini_model" onchange="update()">
-            <option value="gemini-2.5-flash-preview-05-20">gemini-2.5-flash-preview-05-20  (recommended)</option>
-            <option value="gemini-2.5-pro-preview-06-05">gemini-2.5-pro-preview-06-05  (smarter, slower)</option>
-            <option value="gemini-2.0-flash">gemini-2.0-flash  (stable)</option>
+            <option value="gemini-3.1-flash-lite">gemini-3.1-flash-lite  (500 req/day free ⭐)</option>
+            <option value="gemini-2.5-flash-preview-05-20">gemini-2.5-flash-preview-05-20  (20 req/day free)</option>
+            <option value="gemini-2.5-pro-preview-06-05">gemini-2.5-pro-preview-06-05  (paid, best quality)</option>
+            <option value="gemini-2.0-flash">gemini-2.0-flash  (20 req/day free)</option>
           </select>
         </div>
       </div>
@@ -421,6 +422,45 @@
           </select>
         </div>
       </div>
+    </div>
+  </div>
+
+  <!-- FREE TIER INFO -->
+  <div class="section">
+    <div class="section-label">Free Tier Reference</div>
+    <div class="card">
+      <table style="width:100%;border-collapse:collapse;font-size:11px;">
+        <thead>
+          <tr style="color:var(--muted);text-transform:uppercase;letter-spacing:0.1em;font-size:10px;">
+            <th style="text-align:left;padding:0 0 10px;font-weight:400">Model</th>
+            <th style="text-align:right;padding:0 0 10px;font-weight:400">RPD</th>
+            <th style="text-align:right;padding:0 0 10px;font-weight:400">Lab solves/day</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr style="border-top:1px solid var(--border)">
+            <td style="padding:9px 0;color:#fff">gemini-3.1-flash-lite</td>
+            <td style="padding:9px 0;text-align:right;color:var(--accent)">500</td>
+            <td style="padding:9px 0;text-align:right;color:var(--accent)">250 ⭐</td>
+          </tr>
+          <tr style="border-top:1px solid var(--border)">
+            <td style="padding:9px 0;color:#aaa">gemini-3 flash</td>
+            <td style="padding:9px 0;text-align:right;color:#aaa">20</td>
+            <td style="padding:9px 0;text-align:right;color:#aaa">10</td>
+          </tr>
+          <tr style="border-top:1px solid var(--border)">
+            <td style="padding:9px 0;color:#aaa">gemini-2.5-flash</td>
+            <td style="padding:9px 0;text-align:right;color:#aaa">20</td>
+            <td style="padding:9px 0;text-align:right;color:#aaa">10</td>
+          </tr>
+          <tr style="border-top:1px solid var(--border)">
+            <td style="padding:9px 0;color:#aaa">gemini-2.0-flash</td>
+            <td style="padding:9px 0;text-align:right;color:#aaa">20</td>
+            <td style="padding:9px 0;text-align:right;color:#aaa">10</td>
+          </tr>
+        </tbody>
+      </table>
+      <div style="margin-top:10px;font-size:10px;color:var(--muted)">Each solve uses 2 requests (plan + solve). RPD = requests per day.</div>
     </div>
   </div>
 
@@ -502,7 +542,7 @@
 <script>
   let cfg = {
     provider:     'gemini',
-    gemini_model: 'gemini-2.5-flash-preview-05-20',
+    gemini_model: 'gemini-3.1-flash-lite',
     claude_model: 'claude-sonnet-4-20250514',
     max_tokens:   16000,
     add_comments: true,
